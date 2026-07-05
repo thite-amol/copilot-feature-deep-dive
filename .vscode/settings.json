@@ -1,0 +1,56 @@
+{
+    // ── Python interpreter ─────────────────────────────────────────────────────
+    // Adjust path for your OS:
+    //   macOS / Linux : .venv/bin/python
+    //   Windows       : .venv/Scripts/python.exe
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+
+    // ── Formatter: Ruff (replaces black + isort) ───────────────────────────────
+    // "filesystemFirst" makes pyproject.toml the source of truth for all ruff
+    // settings (line-length, select, ignore, etc.) — VS Code never overrides it.
+    "ruff.configurationPreference": "filesystemFirst",
+    "ruff.nativeServer": "auto",        // use the faster built-in Ruff language server when available
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "always",             // run `ruff check --fix` on every save
+            "source.organizeImports.ruff": "always"     // run import sorting on every save
+        }
+    },
+
+    // ── Type checking: mypy via extension ─────────────────────────────────────
+    // Reads [tool.mypy] from pyproject.toml — no separate mypy.ini needed.
+    "mypy-type-checker.enabled": true,
+    "mypy-type-checker.args": ["--config-file=${workspaceFolder}/pyproject.toml"],
+
+    // ── Testing: pytest ───────────────────────────────────────────────────────
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests"],
+    "python.testing.cwd": "${workspaceFolder}",
+
+    // ── Editor style matching pyproject.toml ──────────────────────────────────
+    "editor.rulers": [120],
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+
+    // ── Hide generated/cache directories from the Explorer ────────────────────
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        "**/.pytest_cache": true,
+        "**/.mypy_cache": true,
+        "**/.ruff_cache": true,
+        "**/htmlcov": true,
+        "**/*.egg-info": true
+    },
+
+    // ── Search: also skip generated directories ────────────────────────────────
+    "search.exclude": {
+        "**/__pycache__": true,
+        "**/.venv": true,
+        "**/htmlcov": true
+    }
+}

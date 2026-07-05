@@ -2,10 +2,13 @@
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0
+    rev: v5.0.0
     hooks:
     -   id: check-added-large-files
+        args: [--maxkb=500]
     -   id: check-merge-conflict
+    -   id: check-json
+        exclude: ^\.vscode/   # VS Code files use JSONC (JSON with Comments) — not parseable by strict JSON
     -   id: check-toml
     -   id: check-yaml
         args:
@@ -14,21 +17,44 @@ repos:
     -   id: end-of-file-fixer
         exclude: alembic/
     -   id: trailing-whitespace
--   repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.10
+    -   id: no-commit-to-branch
+        args: [--branch, main, --branch, master, --branch, develop]
+
+-   repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
     hooks:
-    -   id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
+    -   id: python-no-eval
+    -   id: python-check-mock-methods
+    -   id: python-check-blanket-noqa
+
+-   repo: local
+    hooks:
+    # Uses the ruff and mypy versions installed from dev-requirements.txt via
+    # `language: system`, so pre-commit reuses the pip-cached binaries instead
+    # of creating separate isolated virtualenvs.  This guarantees version parity
+    # between the IDE, CLI, pre-commit, and CI — and keeps the CI pip cache hot.
+    -   id: ruff-check
+        name: ruff (lint)
+        language: system
+        entry: ruff check --fix --exit-non-zero-on-fix
+        types: [python]
+        files: ^(src|tests)/
+
     -   id: ruff-format
--   repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.10.1
-    hooks:
+        name: ruff (format)
+        language: system
+        entry: ruff format
+        types: [python]
+        files: ^(src|tests)/
+
     -   id: mypy
-        additional_dependencies:
-            - pydantic>=2.0
-            - sqlalchemy>=2.0
-            - sqlalchemy[mypy]>=2.0
-            - pydantic-settings>=2.0
+        name: mypy (type check)
+        language: system
+        entry: mypy src
+        types: [python]
+        files: ^src/
+        pass_filenames: false
+
 ci:
     autofix_commit_msg: 🎨 [pre-commit.ci] Auto format from pre-commit.com hooks
     autoupdate_commit_msg: ⬆ [pre-commit.ci] pre-commit autoupdate

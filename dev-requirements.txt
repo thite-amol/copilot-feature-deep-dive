@@ -1,0 +1,19 @@
+# Development-only tools: testing, linting, type-checking, and pre-commit.
+# Runtime dependencies live in requirements.txt.
+# Install both: pip install -r requirements.txt -r dev-requirements.txt
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+-r requirements.txt  # include runtime dependencies for tests
+pytest>=9.1.1
+pytest-asyncio>=1.4.0
+pytest-cov>=7.1.0
+httpx2>=2.5.0      # async HTTP client for FastAPI integration tests (Pydantic fork of httpx)
+respx>=0.23.1      # mock httpx requests in unit tests
+
+# ── Code quality ──────────────────────────────────────────────────────────────
+ruff>=0.15.20      # linting + formatting (replaces black, isort, flake8)
+mypy>=2.1.0        # static type checking
+sqlalchemy[mypy]>=2.0.51   # SQLAlchemy mypy plugin
+
+# ── Pre-commit hooks ──────────────────────────────────────────────────────────
+pre-commit>=4.6.0

@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // ── FastAPI dev server ─────────────────────────────────────────────────
+        {
+            "name": "FastAPI: Dev Server",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "src.main:app",
+                "--reload",
+                "--port", "8000"
+            ],
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "jinja": true
+        },
+
+        // ── pytest: full suite ────────────────────────────────────────────────
+        {
+            "name": "pytest: All Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests", "-v"],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+
+        // ── pytest: single file ───────────────────────────────────────────────
+        {
+            "name": "pytest: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}", "-v"],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        }
+    ]
+}

@@ -1,10 +1,11 @@
 ---
 name: generate-tests
-description: Generate pytest coverage for Todo CRUD functionality.
+description: Generate pytest coverage for a domain endpoint or feature.
 agent: agent
+argument-hint: "Which domain, file, or endpoint should tests be generated for? (e.g. 'src/auth/router.py' or 'the POST /v1/items endpoint')"
 ---
 
-Generate or update pytest tests for the selected Todo functionality.
+Generate or update pytest tests for the selected functionality.
 
 Include:
 
@@ -17,7 +18,7 @@ Include:
 Rules:
 
 - Follow the AAA (Arrange → Act → Assert) pattern with blank-line separation.
-- Name test functions as `test_<action>_<expected_outcome>` (e.g., `test_create_todo_returns_201`).
+- Name test functions as `test_<action>_<expected_outcome>` (e.g., `test_create_movie_returns_201`).
 - Use isolated SQLite test database via `app.dependency_overrides`.
 - Do not make tests order-dependent.
 - Test Pydantic schema validation logic directly on the model class — do not use the HTTP client for field validator unit tests.

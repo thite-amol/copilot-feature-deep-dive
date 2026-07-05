@@ -10,16 +10,20 @@
 
 1. [Inline Completions](#1-inline-completions)
 2. [Copilot Chat](#2-copilot-chat-sidebar)
-3. [Copilot Edits](#3-copilot-edits-multi-file-agent-mode)
-4. [Custom Instructions](#4-custom-instructions-instructionsmd)
-5. [Prompt Files](#5-prompt-files-promptmd)
-6. [Skills](#6-skills-skillmd--bundled-assets)
-7. [Custom Agents](#7-custom-agents-agentmd)
-8. [Decision Flowchart — What to Use When](#decision-flowchart--what-to-use-when)
-9. [Feature Comparison Matrix](#feature-comparison-matrix)
-10. [Workflow Combinations](#workflow-combinations-that-work-well)
-11. [Anti-Patterns](#anti-patterns--what-not-to-do)
-12. [Quick Reference Card](#quick-reference-card)
+3. [Inline Chat (`Ctrl+I`)](#3-inline-chat-ctrli)
+4. [Copilot Edits](#4-copilot-edits-multi-file-agent-mode)
+5. [Model Selection](#5-model-selection)
+6. [Custom Instructions](#6-custom-instructions-instructionsmd)
+7. [Prompt Files](#7-prompt-files-promptmd)
+8. [Skills](#8-skills-skillmd--bundled-assets)
+9. [Custom Agents](#9-custom-agents-agentmd)
+10. [`.copilotignore` — Context Filtering](#10-copilotignore--context-filtering)
+11. [MCP Servers](#11-mcp-servers-model-context-protocol)
+12. [Decision Flowchart — What to Use When](#decision-flowchart--what-to-use-when)
+13. [Feature Comparison Matrix](#feature-comparison-matrix)
+14. [Workflow Combinations](#workflow-combinations-that-work-well)
+15. [Anti-Patterns](#anti-patterns--what-not-to-do)
+16. [Quick Reference Card](#quick-reference-card)
 
 ---
 
@@ -30,13 +34,29 @@
 │                     GITHUB COPILOT ECOSYSTEM                        │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  CORE FEATURES (built-in)                                           │
+│  CORE FEATURES (built-in, VS Code)                                  │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐ │
 │  │ Inline           │  │ Copilot Chat     │  │ Copilot Edits    │ │
-│  │ Completions      │  │ (Sidebar)        │  │ (Multi-file)     │ │
+│  │ Completions      │  │ (Sidebar)        │  │ (Agent mode)     │ │
+│  │ + Next Edit      │  │                  │  │                  │ │
+│  │ Suggestions      │  │ Conversational   │  │ Multi-file       │ │
+│  │ (NES)            │  │ Q&A + commands   │  │ changes + tools  │ │
+│  └──────────────────┘  └──────────────────┘  └──────────────────┘ │
+│  ┌──────────────────┐  ┌──────────────────┐                       │
+│  │ Inline Chat      │  │ Model Selection  │                       │
+│  │ (Ctrl+I)         │  │ + BYOK           │                       │
+│  │                  │  │                  │                       │
+│  │ Targeted in-     │  │ Claude/GPT-5/    │                       │
+│  │ editor edits     │  │ Gemini + auto    │                       │
+│  └──────────────────┘  └──────────────────┘                       │
+│                                                                     │
+│  AGENTIC LAYER (autonomous, may run outside VS Code)                │
+│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐ │
+│  │ Copilot cloud    │  │ Copilot CLI      │  │ Copilot code     │ │
+│  │ agent            │  │ (terminal)       │  │ review           │ │
 │  │                  │  │                  │  │                  │ │
-│  │ Ghost text as    │  │ Conversational   │  │ Apply changes    │ │
-│  │ you type         │  │ Q&A + commands   │  │ across files     │ │
+│  │ GitHub-hosted;   │  │ Local agentic    │  │ Automated PR     │ │
+│  │ issue → PR       │  │ sessions + fleet │  │ review on GitHub │ │
 │  └──────────────────┘  └──────────────────┘  └──────────────────┘ │
 │                                                                     │
 │  CUSTOMIZATION LAYER (team-configured, committed to git)            │
@@ -50,7 +70,10 @@
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │ Skills (SKILL.md + bundled assets)                           │  │
 │  │ On-demand multi-step workflows; load only when relevant      │  │
-│  │ Can bundle scripts, reference docs, and templates            │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │ .copilotignore                                               │  │
+│  │ Excludes secrets, venvs, and binaries from Copilot context   │  │
 │  └──────────────────────────────────────────────────────────────┘  │
 │                                                                     │
 │  INTEGRATION LAYER (ecosystem participants)                         │
@@ -59,6 +82,11 @@
 │  │ Searches all     │  │ GitHub PRs,      │  │ Editor settings, │ │
 │  │ project files    │  │ issues, reviews  │  │ extensions       │ │
 │  └──────────────────┘  └──────────────────┘  └──────────────────┘ │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │ MCP Servers (Model Context Protocol)                         │  │
+│  │ Connect Copilot to databases, APIs, and CI/CD pipelines      │  │
+│  │ Configured via mcp.json — hundreds of community servers      │  │
+│  └──────────────────────────────────────────────────────────────┘  │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -107,6 +135,17 @@ Ghost text suggestions that appear as you type. Copilot predicts the next lines 
 | `Ctrl + Enter` | Show all alternatives in panel |
 | `Esc` | Dismiss |
 
+### Next Edit Suggestions (NES)
+
+Available in VS Code, Xcode, and Eclipse. Copilot predicts **where your next edit will be** after you make a change, and pre-fills a suggestion at that location. Use `Tab` to jump to and accept it, or `Esc` to dismiss.
+
+```
+You rename a parameter → Copilot highlights every downstream usage and
+pre-fills the rename. Tab through each one to accept.
+```
+
+This is particularly powerful for: refactoring chains, rename propagation, and fixing a pattern across a file.
+
 ---
 
 ## 2. Copilot Chat (Sidebar)
@@ -140,8 +179,12 @@ A conversational AI assistant panel in VS Code. You can ask questions, reference
 |-----------|--------------|---------|
 | `#file:path` | Entire file content | `#file:.github/instructions/python.instructions.md` |
 | `#selection` | Currently selected code | Highlight + reference |
+| `#editor` | Full content of the active editor tab | "Explain what this file does" |
+| `#sym` | Resolved symbol under the cursor | Hover a function name + reference |
+| `#terminalLastCommand` | Output of the last terminal command | Paste error → "why did this fail?" |
+| `#terminalSelection` | Selected text in the terminal panel | Highlight a stack trace + reference |
+| `#codebase` | Broader semantic workspace search | Architecture questions |
 | `@workspace` | Searches all project files | "Where is the router registered?" |
-| `#codebase` | Broader codebase search | Architecture questions |
 
 ### Pros & Cons
 
@@ -155,7 +198,40 @@ A conversational AI assistant panel in VS Code. You can ask questions, reference
 
 ---
 
-## 3. Copilot Edits (Multi-file Agent Mode)
+## 3. Inline Chat (`Ctrl+I`)
+
+### What It Is
+A floating prompt box that opens directly inside the editor at your cursor position. Unlike the sidebar, Inline Chat applies edits *in place* — you see a diff in the file itself and accept or discard without ever leaving your code.
+
+### When to Use
+
+| Use For | Don't Use For |
+|---------|---------------|
+| Targeted edits to the block you are looking at | Exploratory Q&A (use Chat sidebar) |
+| Generating a function body in place | Multi-file coordinated changes (use Edits) |
+| Quick refactors without switching panels | Long multi-turn conversations |
+| `/fix`, `/explain`, `/tests` on selected code | Referencing other files with `#file` |
+
+### Key Behaviours
+
+- Opens at cursor with `Ctrl+I`; works on highlighted selection if text is selected
+- Slash commands work: `/fix`, `/explain`, `/tests`, `/doc`
+- Shows an **inline diff** — accept with `Enter`, discard with `Esc`
+- **Stateless** — no conversation history is retained between invocations
+- Can target a single line, a selected block, or an entire function
+
+### Pros & Cons
+
+| Pros | Cons |
+|------|------|
+| Zero context switch — stays in your file | No history — each invocation is fresh |
+| Applies diff immediately in-place | Smaller context window than sidebar Chat |
+| Slash commands available | Cannot reference other files with `#file` |
+| Faster than sidebar for small precise edits | Not suited for multi-turn dialogue |
+
+---
+
+## 4. Copilot Edits (Multi-file Agent Mode)
 
 ### What It Is
 An agent that can read, create, and modify multiple files in your workspace. It plans changes and applies them with your approval.
@@ -182,7 +258,96 @@ An agent that can read, create, and modify multiple files in your workspace. It 
 
 ---
 
-## 4. Custom Instructions (`.instructions.md`)
+## 5. Model Selection, Plans & BYOK
+
+### What It Is
+Copilot supports a large and growing catalog of AI models selectable per conversation. The model picker sits in the Chat panel header — switch at any time. Which models are available depends on your Copilot plan.
+
+**Auto model selection** is the default on all plans: Copilot automatically picks the best model for the task type (completions, chat, agent work). You can override this at any time.
+
+### Plans at a Glance
+
+> Pricing as of mid-2026. Always verify current pricing at [docs.github.com/en/copilot/get-started/plans](https://docs.github.com/en/copilot/get-started/plans).
+> Models are updated continuously — see [Supported AI models](https://docs.github.com/en/copilot/reference/ai-models/supported-models) for the current list.
+
+| Plan | Price | Best For | AI Credits/month |
+|------|-------|----------|-----------------|
+| **Free** | Free | Trying Copilot; 2,000 completions, limited chat | Limited (auto model only) |
+| **Student** | Free (verified) | Students; unlimited completions, limited chat | Limited (auto model only) |
+| **Pro** | $10/mo | Individuals; unlimited completions + select models | 1,500 |
+| **Pro+** | $39/mo | Power users; premium models + priority access | 7,000 |
+| **Max** | $100/mo | High-volume users; highest credit allowance | 20,000 |
+| **Business** | $19/seat/mo | Teams; policy management + cloud agent | Per-org pool |
+| **Enterprise** | $39/seat/mo | Enterprises; all Business features + enterprise controls | Larger org pool |
+
+> **AI Credits** replace the old "requests" model. Every Copilot interaction (chat message, agent task, code review) consumes AI credits. Completions with included models don't consume credits. When you exhaust your monthly allowance, you can pay extra or wait for the next cycle (depending on plan/settings).
+
+### Current Models (mid-2026)
+
+Models are updated frequently. The table below shows the main families; see [Supported AI models](https://docs.github.com/en/copilot/reference/ai-models/supported-models) for the current list.
+
+| Family | Examples | Best For | Min Plan |
+|--------|----------|----------|----------|
+| **Claude Sonnet** | Sonnet 4.5, 4.6, 5 | Long-context reasoning, following complex instruction files | Pro |
+| **Claude Haiku** | Haiku 4.5 | Fast responses, lightweight tasks | Pro |
+| **Claude Opus** | Opus 4.5–4.8 | Deep reasoning, hardest problems | Pro+ |
+| **GPT-5 family** | GPT-5 mini, GPT-5.4, GPT-5.3-Codex | Coding, balanced quality/speed | Pro |
+| **Gemini** | Gemini 2.5 Pro, 3 Flash, 3.1 Pro | Very large context, multi-modal | Pro |
+| **MAI / Raptor / Kimi** | MAI-Code-1-Flash, Raptor mini, Kimi-K2.7-Code | Specialised coding tasks | Pro |
+| **Auto** | (Copilot chooses) | Everyday tasks — always available | Free |
+
+> **Note:** Premium models (Opus, GPT-5.5, etc.) are available on Pro+ and above. Organisation/enterprise admins can restrict which models members can use.
+
+### When to Switch Models
+
+| Situation | Recommended |
+|-----------|-------------|
+| Normal coding, chat, quick explanations | Auto (let Copilot decide) |
+| Complex multi-file refactor or architecture review | Claude Sonnet 4.6 / 5 |
+| Hardest reasoning or debugging | Claude Opus 4.8 |
+| Fast iteration with limited credits | Claude Haiku 4.5 or GPT-5 mini |
+| Very large codebase context | Gemini 2.5 Pro |
+
+### How to Switch
+
+- **Chat panel**: Click the model name dropdown at the top of the Chat pane and select a model.
+- **Per conversation**: Change mid-conversation — the new model applies from the next message onward.
+- **Completions**: Change the completion model separately via `Ctrl+Shift+P` → **Copilot: Change Completion Model**.
+
+### BYOK — Bring Your Own Key
+
+BYOK lets you connect external LLM provider API keys (OpenAI, Anthropic, Azure, etc.) to Copilot CLI and the GitHub Copilot app. This bypasses GitHub's model hosting and bills you directly from the provider.
+
+```json
+// ~/.copilot/config.json (Copilot CLI example)
+{
+  "byok": {
+    "provider": "anthropic",
+    "apiKey": "${env:ANTHROPIC_API_KEY}",
+    "model": "claude-opus-4-8"
+  }
+}
+```
+
+**When BYOK is useful:**
+- You have enterprise contracts with model providers at better rates
+- You need a model not yet in GitHub's catalog
+- You want direct billing to your cloud provider (Azure managed identity supported)
+
+> **Security:** Never hard-code API keys. Use `${env:VAR}` references or a secrets manager.
+
+### Pros & Cons
+
+| Pros | Cons |
+|------|------|
+| Auto selection removes decision fatigue | Premium models require Pro+ or higher |
+| Claude excels at following long instruction files | Org admins can restrict model choices |
+| Switching is zero-setup — just click the dropdown | AI credits are shared across all Copilot features |
+| BYOK unlocks any external model | BYOK is currently CLI/app-only, not IDE Chat |
+
+---
+
+## 6. Custom Instructions (`.instructions.md`)
 
 ### What It Is
 Markdown files that define rules Copilot must follow. They load automatically based on `applyTo` glob patterns.
@@ -246,7 +411,7 @@ applyTo: "**/{router,schemas,service}.py"  # Specific file names
 
 ---
 
-## 5. Prompt Files (`.prompt.md`)
+## 7. Prompt Files (`.prompt.md`)
 
 ### What It Is
 Reusable prompt templates stored in the repository. Invoked via Command Palette. Can include `{{input}}` placeholders and specify execution mode.
@@ -305,7 +470,7 @@ Supports full markdown formatting.
 
 ---
 
-## 6. Skills (`SKILL.md` + bundled assets)
+## 8. Skills (`SKILL.md` + bundled assets)
 
 ### What It Is
 Skills are directories under `.github/skills/` that contain a `SKILL.md` procedure file plus optional bundled assets (scripts, reference docs, templates). Copilot loads them **only when relevant** — either auto-detected from your request or invoked explicitly with a slash command.
@@ -338,18 +503,18 @@ Skills are directories under `.github/skills/` that contain a `SKILL.md` procedu
 └── assets/                 # Optional: templates and boilerplate
 ```
 
-### Real Example — `review-todo-implementation`
+### Real Example — `review-domain-implementation`
 
 The skill in this repository bundles a separate `references/review-checklist.md` alongside its `SKILL.md`. The checklist is loaded on demand by the procedure — not on every request.
 
 ```
-.github/skills/review-todo-implementation/
+.github/skills/review-domain-implementation/
 ├── SKILL.md                        # Procedure: scope → inspect files → report findings
 └── references/
     └── review-checklist.md         # Loaded on demand when the procedure references it
 ```
 
-Invoke it explicitly with `/review-todo-implementation` in Chat, or just say:
+Invoke it explicitly with `/review-domain-implementation` in Chat, or just say:
 > "Is this PR-ready?" / "Review my router implementation" / "Check this against project standards"
 — Copilot auto-detects the match and loads the skill.
 
@@ -410,7 +575,7 @@ Instructions here. Can reference bundled files:
 
 ---
 
-## 7. Custom Agents (`.agent.md`)
+## 9. Custom Agents (`.agent.md`)
 
 ### What It Is
 Specialized Copilot personas with defined roles, behaviors, and constraints. Invoked with `@agent-name` in Chat.
@@ -464,6 +629,130 @@ After completing, always [post-step].
 
 ---
 
+## 10. `.copilotignore` — Context Filtering
+
+### What It Is
+A file placed at the repository root that tells Copilot which files and paths to **exclude from its context window**. Uses `.gitignore`-style glob patterns and is applied automatically — no action required per request.
+
+### When to Use
+
+| Use For | Don't Use For |
+|---------|---------------|
+| Excluding secrets and credentials (`.env`, `*.pem`) | Hiding files from version control (use `.gitignore`) |
+| Removing virtual environments and binaries from context | Restricting Copilot's file-editing permissions |
+| Reducing token usage for irrelevant large files | Per-user preferences (use VS Code settings) |
+| Keeping suggestions focused on your source code | |
+
+### How It Works
+
+Copilot reads `.copilotignore` on every request and strips matching paths before assembling the context window. The file is **not** a security boundary — it is a relevance filter that reduces noise and token consumption.
+
+```
+# Pattern syntax (same as .gitignore)
+
+# Exact file
+.env
+
+# Wildcard across all directories
+**/__pycache__/
+*.pyc
+
+# A full directory tree
+venv/
+.venv/
+```
+
+### What's Excluded in This Repository
+
+| Pattern | Reason |
+|---------|--------|
+| `.env`, `.env.*`, `local.settings.json` | Secrets — must never appear in AI context |
+| `env/`, `venv/`, `.venv/`, `ENV/` | Python virtual envs — 700+ irrelevant files |
+| `**/__pycache__/`, `*.pyc`, `*.pyo` | Compiled bytecode — noise with no signal |
+| `.git/` | Git internals — irrelevant to code generation |
+| `**/site-packages/`, `**/*.exe`, `**/*.pem` | Vendored libs and binaries — large and irrelevant |
+
+### Pros & Cons
+
+| Pros | Cons |
+|------|------|
+| Automatic — zero friction after setup | Not a security control; secrets should also be in `.gitignore` |
+| Reduces token cost per request | Must be maintained as project grows |
+| Keeps suggestions relevant | No per-directory scoping within a pattern |
+| Prevents credentials leaking into context | Copilot may still surface file names in suggestions |
+| Version-controlled — shared across team | |
+
+### Best Practices
+
+1. Always exclude `.env` and any file containing credentials or keys
+2. Exclude virtual environments (`venv/`, `.venv/`) — they are the biggest source of noise
+3. Exclude compiled artefacts (`__pycache__/`, `*.pyc`, `dist/`, `build/`)
+4. Optionally comment out CI/CD workflow exclusions if you want Copilot to help with pipeline files
+5. Commit `.copilotignore` to git — it is a team configuration, not a personal preference
+
+---
+
+## 11. MCP Servers (Model Context Protocol)
+
+### What It Is
+MCP is an open standard that lets Copilot connect to external tools and data sources — databases, APIs, CI/CD systems, file systems, and more. Configured via `mcp.json`, MCP servers appear automatically as callable tools in agent mode.
+
+Without MCP, Copilot can only read the files in your workspace. With MCP, Copilot can query live data and take actions beyond the editor.
+
+### Configuration
+
+MCP servers are declared in `.vscode/mcp.json` (workspace-scoped) or VS Code user `settings.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://localhost/mydb"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_TOKEN": "${env:GITHUB_TOKEN}" }
+    }
+  }
+}
+```
+
+Once configured, the server's tools are listed in Copilot's tool picker in agent mode — no additional invocation needed.
+
+### Popular MCP Servers
+
+| Server | What It Provides |
+|--------|-----------------|
+| `@modelcontextprotocol/server-postgres` | Run SQL queries against a Postgres database |
+| `@modelcontextprotocol/server-github` | Read PRs, issues, code, and review comments |
+| `@modelcontextprotocol/server-sqlite` | Query a local SQLite database |
+| `@modelcontextprotocol/server-filesystem` | Read/write files outside the workspace |
+| `@azure/mcp` | Azure resource management and queries |
+
+### When to Use
+
+| Use For | Don't Use For |
+|---------|---------------|
+| Giving Copilot live database schema access | Simple workspace-only tasks |
+| Letting Copilot read CI/CD run results | Sensitive production systems without access controls |
+| Querying GitHub issues/PRs in context | Sharing configs with real credentials in git |
+| Connecting custom internal tooling | |
+
+> **Security:** Never commit `mcp.json` with real credentials. Use environment variable references (`${env:VAR}`). Add any `mcp.json` containing secrets to `.gitignore`.
+
+### Pros & Cons
+
+| Pros | Cons |
+|------|------|
+| Massive context extension — Copilot can "see" live data | Requires MCP server setup per environment |
+| Open standard — hundreds of community servers available | Security surface grows with each connected server |
+| Works automatically in agent mode once configured | Server process must be running during Copilot sessions |
+| No code changes required — pure configuration | Not all community servers are production-ready |
+
+---
+
 ## Decision Flowchart — What to Use When
 
 ```
@@ -472,16 +761,25 @@ START: What do I need?
 ├── "I'm typing code and want suggestions"
 │   └── → INLINE COMPLETIONS (just type, Tab to accept)
 │
+├── "I want to edit a specific block without leaving my file"
+│   └── → INLINE CHAT (Ctrl+I — /fix, /explain, /tests in place)
+│
 ├── "I need to understand or ask about code"
-│   └── → COPILOT CHAT (/explain, @workspace, #file)
+│   └── → COPILOT CHAT (/explain, @workspace, #file, #terminalLastCommand)
 │
 ├── "I need to fix an error"
-│   ├── Simple error in one file → /fix or inline
+│   ├── Simple error in one file → /fix or Ctrl+I inline
 │   └── Complex error across files → Chat with context references
 │
 ├── "I need to generate a new file or feature"
 │   ├── Single file → Chat (describe what you need)
 │   └── Multiple connected files → Agent mode (Copilot Edits or @fastapi-implementer)
+│
+├── "Copilot's answer quality isn't good enough"
+│   ├── Switch to Claude Sonnet 4.6/5 for complex refactors
+│   ├── Switch to Claude Opus 4.8 for the hardest reasoning
+│   ├── Use Auto mode to let Copilot decide per-task
+│   └── → MODEL SELECTION (model dropdown in Chat header)
 │
 ├── "I want Copilot to follow our team's rules automatically"
 │   └── → CUSTOM INSTRUCTIONS (.instructions.md with applyTo)
@@ -495,8 +793,14 @@ START: What do I need?
 ├── "I need a specific AI role (plan vs implement)"
 │   └── → CUSTOM AGENT (.agent.md, invoke with @name)
 │
+├── "Copilot is seeing noise — secrets, venvs, binaries"
+│   └── → .copilotignore (gitignore-style exclusion file at repo root)
+│
+├── "I need Copilot to query live data (DB, GitHub, CI)"
+│   └── → MCP SERVERS (configure mcp.json — connects external tools)
+│
 ├── "I need to review code against project standards before a PR"
-│   └── → SKILL: /review-todo-implementation
+│   └── → SKILL: /review-domain-implementation
 │       (or ask "Is this implementation PR-ready?" — Copilot auto-detects)
 │
 └── "I want the full pipeline: ticket → PR"
@@ -511,19 +815,19 @@ START: What do I need?
 
 ## Feature Comparison Matrix
 
-| Dimension | Inline | Chat | Edits/Agent | Instructions | Prompts | Skills | Agents |
-|-----------|--------|------|-------------|--------------|---------|--------|--------|
-| Speed | Instant | Fast | Medium | N/A (passive) | Fast | Medium | Medium |
-| Scope | Current line/block | One conversation | Multi-file | All interactions | Per invocation | Per invocation | Per invocation |
-| Edits files? | Yes (inline) | No (shows code) | Yes | N/A | Depends on `mode` | No (procedure only) | Depends on rules |
-| Context awareness | Open tabs + file | Explicit references | Full workspace | Auto-loaded | Explicit | Auto-detected | Full workspace |
-| Bundles assets? | No | No | No | No | No | **Yes** | No |
-| Auto-triggered? | Yes (as you type) | No | No | **Yes** | No | **Yes** | No |
-| Team-shareable? | No | No | No | Yes (git) | Yes (git) | Yes (git) | Yes (git) |
-| Sources | Built-in | Built-in | Built-in | Project/User | Project/User | **Project/Extensions/Built-in** | Project/User |
-| Requires setup? | None | None | None | Write .md files | Write .md files | Write SKILL.md | Write .md files |
-| Learning curve | None | Low | Low | Medium | Low | Medium | Medium |
-| Best for | Typing speed | Understanding | Building | Standards | Repeated tasks | Bundled workflows | Role separation |
+| Dimension | Inline | Inline Chat | Chat | Edits/Agent | Model Selection | Instructions | Prompts | Skills | Agents | `.copilotignore` | MCP Servers |
+|-----------|--------|-------------|------|-------------|-----------------|--------------|---------|--------|--------|-----------------|-------------|
+| Speed | Instant | Fast | Fast | Medium | N/A (config) | N/A (passive) | Fast | Medium | Medium | N/A (passive) | Medium |
+| Scope | Current line/block | Selected code/block | One conversation | Multi-file | All interactions | All interactions | Per invocation | Per invocation | Per invocation | All interactions | All interactions |
+| Edits files? | Yes (inline) | Yes (inline diff) | No (shows code) | Yes | No | No | Depends on `mode` | No (procedure only) | Depends on rules | No | No |
+| Context awareness | Open tabs + file | Cursor/selection | Explicit references | Full workspace | N/A | Auto-loaded | Explicit | Auto-detected | Full workspace | Auto-loaded | **Live external data** |
+| Bundles assets? | No | No | No | No | No | No | No | **Yes** | No | No | No |
+| Auto-triggered? | Yes (as you type) | No (`Ctrl+I`) | No | No | No | **Yes** | No | **Yes** | No | **Yes** | **Yes** (in agent mode) |
+| Team-shareable? | No | No | No | No | No | Yes (git) | Yes (git) | Yes (git) | Yes (git) | Yes (git) | Yes (git) |
+| Sources | Built-in | Built-in | Built-in | Built-in | Built-in | Project/User | Project/User | **Project/Extensions/Built-in** | Project/User | Project | **External servers** |
+| Requires setup? | None | None | None | None | None | Write .md files | Write .md files | Write SKILL.md | Write .md files | Write patterns | Configure mcp.json |
+| Learning curve | None | Low | Low | Low | Low | Medium | Low | Medium | Medium | Low | Medium |
+| Best for | Typing speed | Quick in-place edits | Understanding | Building | Quality/speed tradeoff | Standards | Repeated tasks | Bundled workflows | Role separation | Context filtering | Live data access |
 
 ---
 
@@ -583,15 +887,15 @@ START: What do I need?
 │  Esc           → Dismiss suggestion                      │
 │  Alt+]         → Next suggestion                         │
 │  Ctrl+Enter    → See all alternatives                    │
-│  Ctrl+I        → Open inline chat                        │
+│  Ctrl+I        → Open inline chat (in-place edits)       │
 │  Ctrl+Shift+I  → Open Copilot Chat panel                 │
 │                                                          │
-│  SLASH COMMANDS (in Chat)                                │
+│  SLASH COMMANDS (in Chat or Inline Chat)                 │
 │  /explain      → Explain selected code                   │
 │  /fix          → Fix selected error                      │
 │  /tests        → Generate tests                          │
 │  /doc          → Generate documentation                  │
-│  /review-todo-implementation → Run review skill          │
+│  /review-domain-implementation → Run review skill        │
 │                                                          │
 │  PARTICIPANTS (in Chat)                                  │
 │  @workspace    → Search whole project                    │
@@ -601,9 +905,21 @@ START: What do I need?
 │  @fastapi-implementer → Implementation agent             │
 │                                                          │
 │  CONTEXT REFERENCES (in Chat)                            │
-│  #file:path    → Inject a specific file                  │
-│  #selection    → Reference currently selected code       │
-│  #codebase     → Broad semantic search of workspace      │
+│  #file:path              → Inject a specific file        │
+│  #selection              → Currently selected code       │
+│  #editor                 → Full active editor tab        │
+│  #sym                    → Symbol under cursor           │
+│  #terminalLastCommand    → Last terminal output          │
+│  #terminalSelection      → Selected terminal text        │
+│  #codebase               → Semantic workspace search     │
+│                                                          │
+│  MODEL SELECTION (Chat panel header dropdown)            │
+│  Auto    → Copilot picks best model (default)            │
+│  Claude Sonnet 4.6/5 → Complex refactors, long context   │
+│  Claude Opus 4.8   → Hardest reasoning tasks             │
+│  GPT-5.4 / GPT-5 mini → Balanced coding tasks           │
+│  Gemini 2.5 Pro    → Very large context, multi-modal     │
+│  BYOK: supply own API key via Copilot CLI ~/.copilot/    │
 │                                                          │
 │  PROMPTS                                                 │
 │  Ctrl+Shift+P → "Chat: Use Prompt"                       │
@@ -612,6 +928,15 @@ START: What do I need?
 │                → fix-precommit                           │
 │                → prepare-pr                              │
 │                → workflow                                │
+│                                                          │
+│  CONTEXT FILTERING                                       │
+│  .copilotignore → Exclude secrets, venvs, binaries       │
+│                   (gitignore-style, auto-applied)        │
+│                                                          │
+│  MCP SERVERS (.vscode/mcp.json)                          │
+│  postgres   → Live DB queries in agent mode              │
+│  github     → PRs, issues, code in context               │
+│  sqlite     → Local SQLite queries                       │
 │                                                          │
 └──────────────────────────────────────────────────────────┘
 ```

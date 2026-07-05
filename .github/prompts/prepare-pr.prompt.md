@@ -6,7 +6,7 @@ description: Generate a GitHub pull request description from current changes.
 Generate a GitHub pull request description for the current changes.
 
 Before writing the description:
-1. Check the current branch name for the Jira ticket ID (e.g. `TODO-5-short-slug`).
+1. Check the current branch name for the Jira ticket ID (e.g. `TODO-42-short-slug`).
 2. Review the changed files (`git diff main...HEAD --name-only`).
 3. Confirm that `pytest` and `pre-commit run --all-files` passed before submitting.
 
@@ -35,8 +35,8 @@ Include:
 - [ ] Tests added for every behavior change (happy + unhappy paths)
 - [ ] `pytest` passes locally
 - [ ] `pre-commit run --all-files` passes locally
-- [ ] Branch name matches `TODO-<id>-<short-slug>`
-- [ ] Commit messages reference the Jira ticket ID
+- [ ] Branch name follows `TODO-<id>-<short-slug>` convention
+- [ ] Commit messages follow `TODO-<id>: <description>` format
 
 Use clear, concise engineering language.
 

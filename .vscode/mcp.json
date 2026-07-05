@@ -1,0 +1,35 @@
+{
+    // MCP (Model Context Protocol) server configuration for GitHub Copilot.
+    // Uncomment and configure the servers your team needs.
+    // SECURITY: Never commit real credentials here — use ${env:VAR_NAME} references.
+    //
+    // After editing, reload VS Code for changes to take effect.
+    // See: https://docs.github.com/en/copilot/concepts/context/mcp
+    "mcpServers": {
+
+        // ── Local SQLite (matches the default dev database) ────────────────────
+        // Gives Copilot read access to your local app.db schema and data.
+        // "sqlite": {
+        //     "command": "npx",
+        //     "args": ["-y", "@modelcontextprotocol/server-sqlite", "${workspaceFolder}/app.db"]
+        // },
+
+        // ── GitHub (PRs, issues, code search) ─────────────────────────────────
+        // Lets Copilot reference open issues and PRs from inside the IDE.
+        // "github": {
+        //     "command": "npx",
+        //     "args": ["-y", "@modelcontextprotocol/server-github"],
+        //     "env": { "GITHUB_TOKEN": "${env:GITHUB_TOKEN}" }
+        // },
+
+        // ── PostgreSQL (production / staging) ─────────────────────────────────
+        // Lets Copilot query your real DB schema — useful for migration planning.
+        // "postgres": {
+        //     "command": "npx",
+        //     "args": [
+        //         "-y", "@modelcontextprotocol/server-postgres",
+        //         "${env:DATABASE_URL}"
+        //     ]
+        // }
+    }
+}

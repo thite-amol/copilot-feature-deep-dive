@@ -1,0 +1,22 @@
+# Production (and local development) runtime dependencies.
+# Install: pip install -r requirements.txt
+#
+# In production, replace the default SQLite URL in .env with your real DB:
+#   DATABASE_URL=postgresql+asyncpg://user:pass@host/dbname
+# and swap aiosqlite for asyncpg / aiomysql / etc. in your environment.
+
+# ── Web framework ──────────────────────────────────────────────────────────────
+fastapi>=0.139.0
+uvicorn[standard]>=0.50.0
+
+# ── Database ───────────────────────────────────────────────────────────────────
+sqlalchemy[asyncio]>=2.0.51
+aiosqlite>=0.22.1    # async SQLite driver — default local/dev database
+                     # swap for asyncpg (Postgres) or aiomysql in production
+
+# ── Validation & settings ─────────────────────────────────────────────────────
+pydantic>=2.13.4
+pydantic-settings>=2.14.2
+
+# ── Observability ─────────────────────────────────────────────────────────────
+structlog>=26.1.0   # structured logging — JSON in production, coloured console locally

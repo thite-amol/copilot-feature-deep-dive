@@ -18,7 +18,7 @@ Paste the ticket ID or full ticket content below:
 {{input}}
 ```
 
-If you only have a ticket ID (e.g. `TODO-5`), use the Jira extension sidebar to
+If you only have a ticket ID (e.g. `TODO-42`), use the Jira extension sidebar to
 open it and copy the full description here.
 
 ## Step 2 — Choose a Mode
@@ -53,8 +53,8 @@ After implementation, run the following commands in order and fix any failures
 before proceeding:
 
 ```bash
-# 1. Run tests
-pytest --tb=short -q
+# 1. Run tests (options come from pyproject.toml addopts)
+pytest
 
 # 2. Run all pre-commit hooks (ruff lint, ruff format, mypy, file hygiene)
 pre-commit run --all-files
@@ -86,8 +86,10 @@ Once tests and pre-commit are green:
 ## Quick Reference — Command Cheatsheet
 
 ```bash
-# Install dev dependencies (first time)
-pip install -e ".[dev]"
+# Install project and dev dependencies (first time)
+pip install -r requirements.txt
+pip install -r dev-requirements.txt
+pip install -e .
 pre-commit install
 
 # Run tests

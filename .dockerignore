@@ -1,0 +1,52 @@
+# Files excluded from the Docker build context.
+# Keep this tight — every file sent to the daemon costs time and memory.
+
+# ── Secrets ────────────────────────────────────────────────────────────────────
+.env
+.env.*
+local.settings.json
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Python cache ───────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# ── Tests (not needed at runtime) ─────────────────────────────────────────────
+tests/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ── Dev tooling (not needed at runtime) ───────────────────────────────────────
+dev-requirements.txt
+.pre-commit-config.yaml
+.ruff_cache/
+.mypy_cache/
+pyproject.toml   # reinstalled via pip install -e . in builder stage
+
+# ── Documentation ─────────────────────────────────────────────────────────────
+*.md
+docs/
+
+# ── Editor and IDE ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.code-workspace
+
+# ── Version control ────────────────────────────────────────────────────────────
+.git/
+.gitignore
+.github/
+
+# ── Docker (don't send compose file into itself) ──────────────────────────────
+docker-compose*.yml
+Dockerfile*

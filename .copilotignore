@@ -1,0 +1,38 @@
+# Files excluded from GitHub Copilot context.
+# Keeps AI suggestions relevant and reduces token consumption.
+
+# ── Secrets & credentials ─────────────────────────────────────────────────────
+.env
+.env.*
+local.settings.json
+
+# ── Python virtual environment (Windows-built, huge, irrelevant) ──────────────
+# Contains 700+ .pyc files, .exe binaries, vendored libs, .pem certs — all noise
+env/
+venv/
+.venv/
+ENV/
+
+# ── Compiled Python bytecode ──────────────────────────────────────────────────
+**/__pycache__/
+*.pyc
+*.pyo
+
+# ── Git internals ─────────────────────────────────────────────────────────────
+.git/
+
+# ── Large generated / vendored files inside env/ ─────────────────────────────
+# (belt-and-suspenders in case env/ isn't matched above)
+**/_vendor/
+**/site-packages/
+**/*.exe
+**/*.pem
+**/*.dist-info/
+
+# ── CI/CD pipeline definition ─────────────────────────────────────────────────
+# Uncomment to exclude CI config from Copilot context:
+# .github/workflows/
+
+# ── Architecture/documentation markdown (large, rarely needed in context) ─────
+# Comment these out if you want Copilot to use them for context
+# ARCHITECTURE.md   ← uncommented so Copilot can write service architecture docs

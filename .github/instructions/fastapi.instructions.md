@@ -7,31 +7,71 @@ applyTo: '**/{router,schemas,dependencies,main,service,repository}.py'
 
 ## Project Structure
 
-Organize code by **domain**, not by file type.
+Organize code by **domain**, not by file type. Use an `api/` layer to aggregate domain routers by version.
 
 ```
 src/
-├── {domain}/           # e.g., auth/, posts/
-│   ├── router.py       # API endpoints
-│   ├── schemas.py      # Pydantic models
-│   ├── models.py       # Database models
-│   ├── service.py      # Business logic
-│   ├── repository.py   # Persistence — all SQL/ORM queries live here
-│   ├── dependencies.py # Route dependencies
-│   ├── config.py       # Environment variables (BaseSettings)
-│   ├── constants.py    # Constants and error codes
-│   ├── exceptions.py   # Domain-specific exceptions
-│   └── utils.py        # Helper functions
-├── middleware/          # Cross-cutting middleware (timing, rate-limit, logging)
-├── config.py           # Global configuration
-├── models.py           # Global models
-├── exceptions.py       # Global exceptions & global exception handler
-├── database.py         # Database connection
-└── main.py             # FastAPI app initialization
+├── api/                    # API versioning layer — routing only, no logic
+│   └── v1/
+│       ├── __init__.py
+│       └── router.py       # Aggregates all v1 domain routers
+├── {domain}/               # e.g., auth/, movie/, history/
+│   ├── __init__.py
+│   ├── router.py           # API endpoints (thin — delegates to service)
+│   ├── schemas.py          # Pydantic request/response models
+│   ├── models.py           # SQLAlchemy Table models
+│   ├── service.py          # Business logic
+│   ├── repository.py       # Persistence — all SQL/ORM queries live here
+│   ├── dependencies.py     # Route dependencies
+│   ├── config.py           # Domain-specific settings (BaseSettings)
+│   ├── constants.py        # Constants and error codes
+│   ├── exceptions.py       # Domain-specific exceptions
+│   └── utils.py            # Helper functions
+├── middleware/              # Cross-cutting middleware (timing, rate-limit, logging)
+├── schemas.py              # Shared base model: CustomModel(BaseModel)
+├── config.py               # Global configuration
+├── exceptions.py           # Global exceptions & global exception handler
+├── database.py             # Async database connection
+└── main.py                 # FastAPI app initialization — mounts version routers
+```
+
+### API versioning layout
+
+- Each version lives in `src/api/v{N}/router.py` and creates a single `APIRouter(prefix="/v{N}")`.
+- The version router **only** aggregates domain routers — no endpoint definitions, no logic.
+- `main.py` imports and mounts each version router: `app.include_router(v1_router)`.
+- Domain folders (`src/auth/`, `src/movie/`) stay at the `src/` level — they are **not** nested under `api/`.
+- To add a new domain to v1, add one `include_router` line in `src/api/v1/router.py`.
+- To introduce v2, create `src/api/v2/router.py` and mount it in `main.py` alongside v1.
+
+```python
+# src/api/v1/router.py
+from fastapi import APIRouter
+from src.movie.router import router as movie_router
+from src.auth.router import router as auth_router
+
+v1_router = APIRouter(prefix="/v1")
+v1_router.include_router(auth_router)
+v1_router.include_router(movie_router)
 ```
 
 - Use explicit module names when importing across domains: `from src.auth import constants as auth_constants`
 - Every sub-directory that contains Python modules must have an `__init__.py` file.
+
+### System-level endpoints
+
+System/operational endpoints (health, readiness, liveness, metrics) are **not domains**. Mount them directly on `app` in `src/main.py`:
+
+```python
+# src/main.py
+@app.get("/health", response_model=HealthResponse, status_code=200, tags=["health"])
+async def health_check() -> HealthResponse:
+    """Return the current health status of the service."""
+    return HealthResponse(status="ok")
+```
+
+- Do not create a `src/health/` domain folder for a health endpoint.
+- Shared response schemas for system endpoints (e.g. `HealthResponse`) live in `src/schemas.py` alongside `CustomModel`.
 
 ## Pydantic
 
@@ -156,18 +196,13 @@ src/
 
 ## Linting
 
+All linting and formatting runs automatically via `pre-commit run --all-files` (the authoritative command).
+
+For quick ad-hoc feedback during development:
+
 ```shell
-ruff check --fix src
-ruff format src
+ruff check --fix src tests
+ruff format src tests
 ```
 
-Recommended `pyproject.toml` baseline:
-
-```toml
-[tool.ruff]
-target-version = "py310"
-line-length = 120
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM"]
-```
+All ruff and mypy configuration lives in `pyproject.toml`. See `[tool.ruff]` and `[tool.mypy]` there — do not duplicate settings in separate config files.

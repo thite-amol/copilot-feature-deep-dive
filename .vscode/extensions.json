@@ -1,0 +1,24 @@
+{
+    "recommendations": [
+        // ── Core Python ───────────────────────────────────────────────────────
+        "ms-python.python",                 // Python language support
+        "ms-python.vscode-pylance",         // Fast type information & IntelliSense
+        "ms-python.debugpy",                // Python debugger
+
+        // ── Code quality ──────────────────────────────────────────────────────
+        "charliermarsh.ruff",               // Ruff lint + format (replaces black, isort, flake8)
+        "ms-python.mypy-type-checker",      // mypy type checking
+
+        // ── GitHub Copilot ────────────────────────────────────────────────────
+        "GitHub.copilot",                   // Inline completions
+        "GitHub.copilot-chat",              // Chat, agents, prompt files, skills
+
+        // ── FastAPI / REST ────────────────────────────────────────────────────
+        "humao.rest-client",                // Send HTTP requests from .http files
+        "42crunch.vscode-openapi",          // OpenAPI / Swagger editing & preview
+
+        // ── Productivity ──────────────────────────────────────────────────────
+        "streetsidesoftware.code-spell-checker", // Catches typos in code and comments
+        "eamodio.gitlens"                   // Git blame, history, comparisons
+    ]
+}

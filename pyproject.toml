@@ -1,30 +1,14 @@
 [build-system]
 requires = ["setuptools>=68"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "todos"
 version = "0.1.0"
+# Runtime dependencies are managed in requirements.txt.
+# Dev/test dependencies are in dev-requirements.txt.
+# Install: pip install -r requirements.txt -r dev-requirements.txt && pip install -e .
 requires-python = ">=3.11"
-dependencies = [
-    "fastapi>=0.136",
-    "uvicorn[standard]>=0.30",
-    "sqlalchemy>=2.0",
-    "pydantic>=2.0",
-    "pydantic-settings>=2.0",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "pytest-asyncio>=0.23",
-    "httpx>=0.27",
-    "ruff>=0.4",
-    "mypy>=1.10",
-    "pre-commit>=3.7",
-    "sqlalchemy[mypy]>=2.0",
-    "respx>=0.21",
-]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,74 +18,73 @@ where = ["src"]
 # ---------------------------------------------------------------------------
 [tool.ruff]
 exclude = ["alembic"]
+src = ["src"]                          # resolves src.* imports as first-party
 line-length = 120
 target-version = "py311"
 lint.dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 lint.select = [
-  "B006",
-  "B015",
-  "E",
-  "F",
-  "C4",
-  "D",
-  "I",
-  "PLR0402",
-  "PT001",
-  "PT002",
-  "PT003",
-  "PT006",
-  "PT007",
-  "PT009",
-  "PT010",
-  "PT011",
-  "PT012",
-  "PT013",
-  "PT014",
-  "PT018",
-  "PT022",
-  "PT023",
-  "PT026",
-  "PT027",
-  "RUF010",
-  "RUF013",
-  "S307",
-  "S324",
-  "UP004",
-  "UP008",
-  "UP011",
-  "UP012",
-  "UP015",
-  "UP030",
-  "UP031",
-  "UP032",
-  "UP034",
-  "SIM101",
-  "SIM103",
-  "SIM114",
-  "SIM115",
-  "SIM108",
-  "SIM210",
-  "SIM910",
-  "T20",
-  "TID252",
-  "TID251",
-  "W",
+  "A",      # flake8-builtins — prevent shadowing built-ins (id, type, list …)
+  "ASYNC",  # flake8-async — blocking calls in async functions (time.sleep, open, HTTP)
+  "B",      # flake8-bugbear — likely bugs and design issues
+  "C4",     # flake8-comprehensions
+  "D",      # pydocstyle (Google convention)
+  "E",      # pycodestyle errors
+  "F",      # pyflakes
+  "FAST",   # FastAPI-specific rules (response_model, Annotated deps, path params)
+  "G",      # flake8-logging-format — enforce % formatting in log calls
+  "I",      # isort
+  "LOG",    # flake8-logging — getLogger(__name__), exception vs error, etc.
+  "N",      # pep8-naming — PascalCase classes, snake_case functions, UPPER constants
+  "PERF",   # perflint — performance anti-patterns
+  "PGH",    # pygrep-hooks — blanket noqa/type-ignore discipline
+  "PIE",    # flake8-pie — misc code quality (pass, duplicate fields, useless lambda)
+  "PLR0402",# use `from module import name` instead of `import module as module`
+  "PT",     # flake8-pytest-style (all rules)
+  "RET",    # flake8-return — superfluous else-after-return, pre-return assignment
+  "RUF",    # ruff-specific rules (all rules)
+  "S307",   # suspicious-eval-usage
+  "S324",   # hashlib-insecure-hash-functions
+  "SIM",    # flake8-simplify (all rules)
+  "T20",    # flake8-print (no print() in production code)
+  "TID251", # banned imports
+  "TID252", # relative imports banned
+  "UP",     # pyupgrade — modernise Python syntax (all rules)
+  "W",      # pycodestyle warnings
 ]
 
 force-exclude = true
 lint.ignore = [
-  "D104", # Missing docstring in __init__
-   "D205", # 1 blank line required between summary line and description
-  #  "E721",  # type-comparison
-  "E402",  # module-import-not-at-top-of-file
-  "E501",  # line-too-long
-  "E741",  # ambiguous-variable-name
-  "F811",  # redefined-while-unused
+  "D104",   # Missing docstring in public package (__init__.py)
+  "D107",   # Missing docstring in __init__ (class docstring covers it — Google style)
+  "D205",   # 1 blank line required between summary line and description
+  "E402",   # module-import-not-at-top-of-file
+  "E501",   # line-too-long (handled by formatter at 120)
+  "E741",   # ambiguous-variable-name
+  "F811",   # redefined-while-unused
+  "FAST001",# FastAPI route with redundant response_model — we want explicit response_model per project conventions
+  "G004",   # Logging f-string — acceptable tradeoff; may revisit when dropping Python 3.11
+  "RET504", # Unnecessary assignment before return — often improves readability with named variables
+  "UP007",  # Use X | Y for union — keep Optional[X] for Pydantic v2 runtime annotation compat
 ]
 extend-include = ["*.ipynb"]
 extend-exclude = [
   "setup.py",
   "migrations"
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency defaults are "immutable" — exempts Depends(), Query(), etc.
+# from B008 (function-call-in-default-argument).
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Header",
+    "fastapi.Cookie",
+    "fastapi.Body",
+    "fastapi.Form",
+    "fastapi.File",
+    "fastapi.Path",
+    "fastapi.Security",
 ]
 
 [tool.ruff.lint.flake8-pytest-style]
@@ -114,6 +97,7 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.isort]
 forced-separate = ["tests"]
+known-first-party = ["src"]
 
 [tool.ruff.format]
 # Enable reformatting of code snippets in docstrings.
@@ -123,6 +107,13 @@ docstring-code-line-length = 60
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = [
+  "D",    # No docstring enforcement in tests
+  "S",    # Allow assert and other security-flagged patterns in tests
+  "T20",  # Allow print() in tests
+]
 
 # ---------------------------------------------------------------------------
 # Mypy
@@ -138,4 +129,11 @@ plugins = ["pydantic.mypy", "sqlalchemy.ext.mypy.plugin"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-
+addopts = """
+  --import-mode=importlib
+  --tb=short
+  -q
+  --cov=src
+  --cov-report=term-missing
+  --cov-report=xml
+"""

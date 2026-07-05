@@ -1,0 +1,58 @@
+# docker-compose.yml — local development environment.
+#
+# Profiles:
+#   default  : API + SQLite (fastest start, no extra services)
+#   postgres : API + PostgreSQL (mirrors production)
+#
+# Usage:
+#   sqlite  → docker compose up
+#   postgres→ docker compose --profile postgres up
+
+services:
+
+  # ── FastAPI application ──────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      target: production       # uses the lean production stage from Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///./app.db}
+      - DEBUG=${DEBUG:-false}
+    volumes:
+      # Mount source for live reload during development (override CMD below)
+      - ./src:/app/src
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false          # don't fail if db is not in the active profile
+
+  # ── PostgreSQL (activate with --profile postgres) ────────────────────────────
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
